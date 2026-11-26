@@ -389,7 +389,10 @@ class BERTopicNode:
         if self.use_mmr:
             from bertopic.representation import MaximalMarginalRelevance
 
-            representation_model = MaximalMarginalRelevance(diversity=self.mmr_diversity)
+            representation_model = MaximalMarginalRelevance(
+                diversity=self.mmr_diversity,
+                top_n_words=self.top_k_words,
+            )
             LOGGER.info(f"MMR enabled with diversity={self.mmr_diversity}")
 
         # Step 5 (BERTopic algorithm): c-TF-IDF weighting scheme.
@@ -402,6 +405,7 @@ class BERTopicNode:
         bertopic_params = {
             "calculate_probabilities": self.calculate_probabilities,
             "min_topic_size": self.min_cluster_size,
+            "top_n_words": self.top_k_words,
             "verbose": True,
             "vectorizer_model": vectorizer_model,
             "ctfidf_model": ctfidf_model,
@@ -453,7 +457,7 @@ class BERTopicNode:
                 topics = topic_model.reduce_outliers(documents, topics, strategy="distributions")
 
             # Synchronize the underlying model with the newly updated assignments
-            topic_model.update_topics(documents, topics=topics)
+            topic_model.update_topics(documents, topics=topics, top_n_words=self.top_k_words)
 
         # Output 1: Documents + topics
         output_df = original_df.copy()
